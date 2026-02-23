@@ -107,7 +107,7 @@ def test_dataclasses_are_frozen(instance):
     """Assignment after construction raises FrozenInstanceError."""
     field_name = dataclasses.fields(instance)[0].name
     with pytest.raises(dataclasses.FrozenInstanceError):
-        object.__setattr__(instance, field_name, "new_value")
+        setattr(instance, field_name, "new_value")
 
 
 def test_dataclasses_support_equality():
