@@ -29,7 +29,7 @@ from jinja2.filters import do_indent
 
 from craft_cli.dispatcher import BaseCommand, CommandGroup
 
-__all__ = ["ExampleInfo", "FlagInfo", "TemplateInfo"]
+__all__ = ["ExampleInfo", "FlagInfo", "TemplateInfo", "gen_docs", "gen_docs_tree"]
 
 
 @dataclasses.dataclass(frozen=True, slots=True, eq=True, order=False)

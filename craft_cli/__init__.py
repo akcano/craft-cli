@@ -38,6 +38,7 @@ from .errors import (
     ProvideHelpException,
 )
 from .helptexts import HIDDEN
+from .gendocs import ExampleInfo, FlagInfo, TemplateInfo, gen_docs, gen_docs_tree
 
 __all__ = [
     "ArgumentParsingError",
@@ -47,8 +48,13 @@ __all__ = [
     "CraftError",
     "Dispatcher",
     "EmitterMode",
+    "ExampleInfo",
+    "FlagInfo",
     "GlobalArgument",
     "HIDDEN",
     "ProvideHelpException",
+    "TemplateInfo",
     "emit",
+    "gen_docs",
+    "gen_docs_tree",
 ]
