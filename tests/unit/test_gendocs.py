@@ -18,16 +18,16 @@
 import dataclasses
 
 import pytest
-
 from craft_cli.gendocs import ExampleInfo, FlagInfo, TemplateInfo
-
 
 # --- Tests for FlagInfo
 
 
 def test_flag_info_construction():
     """Construct FlagInfo and verify all fields are readable."""
-    fi = FlagInfo(name="--verbose", usage="Enable verbose output", default_value="false")
+    fi = FlagInfo(
+        name="--verbose", usage="Enable verbose output", default_value="false"
+    )
     assert fi.name == "--verbose"
     assert fi.usage == "Enable verbose output"
     assert fi.default_value == "false"
@@ -80,7 +80,9 @@ def test_template_info_empty_field_raises(
 
 def test_template_info_whitespace_only_raises():
     """Whitespace-only string for a TemplateInfo field raises ValueError."""
-    with pytest.raises(ValueError, match="TemplateInfo.index_template must not be empty"):
+    with pytest.raises(
+        ValueError, match="TemplateInfo.index_template must not be empty"
+    ):
         TemplateInfo(
             index_file_name="file",
             index_template="   ",
