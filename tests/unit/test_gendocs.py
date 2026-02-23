@@ -21,7 +21,13 @@ import dataclasses
 import jinja2.exceptions
 import pytest
 from craft_cli.dispatcher import BaseCommand
-from craft_cli.gendocs import ExampleInfo, FlagInfo, TemplateInfo, _extract_flags, _make_jinja_env
+from craft_cli.gendocs import (
+    ExampleInfo,
+    FlagInfo,
+    TemplateInfo,
+    _extract_flags,
+    _make_jinja_env,
+)
 
 # --- Tests for FlagInfo
 
