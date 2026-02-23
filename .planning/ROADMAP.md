@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Data Structures** - Define FlagInfo, ExampleInfo, TemplateInfo dataclasses and extend BaseCommand with examples and related_commands attributes (completed 2026-02-23)
 - [ ] **Phase 2: Private Helpers** - Implement argparse flag extraction, related-command inference, template context builder, and Jinja2 environment factory
-- [ ] **Phase 3: Public API and Exports** - Implement gen_docs() and gen_docs_tree(), update __init__.py exports, and deliver full test coverage
+- [x] **Phase 3: Public API and Exports** - Implement gen_docs() and gen_docs_tree(), update __init__.py exports, and deliver full test coverage (completed 2026-02-23)
 
 ## Phase Details
 
@@ -62,7 +62,7 @@ Plans:
   4. When file_prepender is provided to gen_docs_tree(), its return value is prepended to each written file's content
   5. FlagInfo, ExampleInfo, TemplateInfo, gen_docs, and gen_docs_tree are all importable directly from craft_cli with no ImportError
   6. tests/unit/test_gendocs.py covers dataclass construction and validation, _extract_flags(), _infer_related(), _build_template_context(), gen_docs() rendering in markdown and reST templates, gen_docs_tree() file output, hidden command exclusion, and file_prepender callback
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [ ] 03-01-PLAN.md — TDD: gen_docs() single command rendering
 - [ ] 03-02-PLAN.md — TDD: gen_docs_tree() full documentation tree
@@ -77,4 +77,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Data Structures | 2/2 | Complete   | 2026-02-23 |
 | 2. Private Helpers | 0/2 | Not started | - |
-| 3. Public API and Exports | 2/3 | In Progress|  |
+| 3. Public API and Exports | 3/3 | Complete   | 2026-02-23 |

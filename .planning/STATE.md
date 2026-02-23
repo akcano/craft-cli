@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 3 of 3 (Public API and Exports)
-Plan: 2 of 3 in current phase — COMPLETED
-Status: In progress — plan 03-02 complete
-Last activity: 2026-02-23 — Completed plan 03-02 (gen_docs_tree() public function)
+Plan: 3 of 3 in current phase — COMPLETED
+Status: Phase 3 complete — all plans executed
+Last activity: 2026-02-23 — Completed plan 03-03 (public API exports and importability test)
 
-Progress: [████████░░] 78%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -29,7 +29,7 @@ Progress: [████████░░] 78%
 |-------|-------|-------|----------|
 | 01-data-structures | 2/4 | ~6 min | ~3 min |
 | 02-private-helpers | 2/2 | ~10 min | ~5 min |
-| 03-public-api-and-exports | 2/3 | ~2 min | ~1 min |
+| 03-public-api-and-exports | 3/3 | ~4 min | ~1 min |
 
 **Recent Trend:**
 - Last 5 plans: 03-02, 03-01, 02-02, 02-01, 01-02
@@ -71,6 +71,8 @@ Recent decisions affecting current work:
 - [03-02]: file_prepender applied to both command files AND index file
 - [03-02]: Return value is command filenames only (index excluded)
 - [03-02]: files_context dict entries include filename, command_name, short, group_name for index templates
+- [03-03]: Import at module level (not in-function) in tests to satisfy ruff PLC0415; use craft_cli.symbol attribute access pattern
+- [03-03]: ASCII sort order for __all__: uppercase letters (A-Z) before lowercase (a-z)
 
 ### Pending Todos
 
@@ -84,5 +86,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 03-02-PLAN.md (gen_docs_tree() public function)
+Stopped at: Completed 03-03-PLAN.md (public API exports and importability test) — Phase 3 COMPLETE
 Resume file: None

@@ -32,7 +32,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Exports & Integration
 
-- [ ] **EXP-01**: `FlagInfo`, `ExampleInfo`, `TemplateInfo`, `gen_docs`, `gen_docs_tree` added to `craft_cli/__init__.py` `__all__`
+- [x] **EXP-01**: `FlagInfo`, `ExampleInfo`, `TemplateInfo`, `gen_docs`, `gen_docs_tree` added to `craft_cli/__init__.py` `__all__`
 
 ### Testing
 
@@ -76,7 +76,7 @@ Requirements for initial release. Each maps to roadmap phases.
 | API-03 | Phase 3 | Complete |
 | API-04 | Phase 3 | Complete |
 | API-05 | Phase 3 | Complete |
-| EXP-01 | Phase 3 | Pending |
+| EXP-01 | Phase 3 | Complete |
 | TEST-01 | Phase 3 | Complete |
 
 **Coverage:**
