@@ -46,7 +46,10 @@ Plans:
   2. _infer_related() returns a command's explicit related_commands list when set, and otherwise returns the names of visible (non-hidden) sibling commands in the same CommandGroup excluding the command itself
   3. _build_template_context() returns a dict with all required keys: ref, command_name, short, long, synopsis, examples, flags, related_commands, heading_len, appname
   4. The Jinja2 Environment produced by _make_jinja_env() uses StrictUndefined (missing variables raise errors), autoescape=False, and has indent and repeat filters registered where indent indents every line including the first
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md — TDD: _extract_flags and _make_jinja_env (independent helpers)
+- [ ] 02-02-PLAN.md — TDD: _infer_related and _build_template_context (dependent helpers)
 
 ### Phase 3: Public API and Exports
 **Goal**: A caller can generate reference documentation for an entire command tree by calling gen_docs_tree() with their templates, and all public symbols are importable from craft_cli
@@ -69,5 +72,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Data Structures | 2/2 | Complete   | 2026-02-23 |
-| 2. Private Helpers | 0/TBD | Not started | - |
+| 2. Private Helpers | 0/2 | Not started | - |
 | 3. Public API and Exports | 0/TBD | Not started | - |
