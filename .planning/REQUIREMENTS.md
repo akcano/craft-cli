@@ -18,8 +18,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Private Helpers
 
 - [x] **HELP-01**: `_extract_flags(command_class)` instantiates `argparse.ArgumentParser()`, calls `fill_parser()`, iterates `parser._actions`, skips `_HelpAction` and `argparse.SUPPRESS` help, returns `list[FlagInfo]`
-- [ ] **HELP-02**: `_infer_related(command, command_groups)` returns `related_commands` if set, otherwise names of other non-hidden commands in the same `CommandGroup`
-- [ ] **HELP-03**: `_build_template_context(command, appname, command_groups)` returns a `dict` with all template variables: `ref`, `command_name`, `short`, `long`, `synopsis`, `examples`, `flags`, `related_commands`, `heading_len`, `appname`
+- [x] **HELP-02**: `_infer_related(command, command_groups)` returns `related_commands` if set, otherwise names of other non-hidden commands in the same `CommandGroup`
+- [x] **HELP-03**: `_build_template_context(command, appname, command_groups)` returns a `dict` with all template variables: `ref`, `command_name`, `short`, `long`, `synopsis`, `examples`, `flags`, `related_commands`, `heading_len`, `appname`
 - [x] **HELP-04**: `_make_jinja_env()` creates a Jinja2 `Environment` with `autoescape=False`, `undefined=StrictUndefined`, `trim_blocks=True`, `lstrip_blocks=True`, `keep_trailing_newline=True`, and custom filters: `indent` (indents ALL lines including first), `repeat`
 
 ### Public API
@@ -68,8 +68,8 @@ Requirements for initial release. Each maps to roadmap phases.
 | DATA-04 | Phase 1 | Complete |
 | DATA-05 | Phase 1 | Complete |
 | HELP-01 | Phase 2 | Complete |
-| HELP-02 | Phase 2 | Pending |
-| HELP-03 | Phase 2 | Pending |
+| HELP-02 | Phase 2 | Complete |
+| HELP-03 | Phase 2 | Complete |
 | HELP-04 | Phase 2 | Complete |
 | API-01 | Phase 3 | Pending |
 | API-02 | Phase 3 | Pending |

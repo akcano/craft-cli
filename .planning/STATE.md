@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 2 of 3 (Private Helpers)
-Plan: 2 of 2 in current phase
-Status: In progress
-Last activity: 2026-02-23 — Completed plan 02-01 (_extract_flags, _make_jinja_env private helpers)
+Plan: 2 of 2 in current phase — COMPLETED
+Status: Phase complete, ready for Phase 3
+Last activity: 2026-02-23 — Completed plan 02-02 (_infer_related, _build_template_context private helpers)
 
-Progress: [████░░░░░░] 40%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: ~5 min
-- Total execution time: ~14 min
+- Total plans completed: 4
+- Average duration: ~4 min
+- Total execution time: ~16 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-data-structures | 2/4 | ~6 min | ~3 min |
-| 02-private-helpers | 1/2 | ~8 min | ~8 min |
+| 02-private-helpers | 2/2 | ~10 min | ~5 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01, 01-02, 01-01
+- Last 5 plans: 02-02, 02-01, 01-02, 01-01
 - Trend: Fast (TDD with argparse/jinja2)
 
 *Updated after each plan completion*
@@ -57,6 +57,10 @@ Recent decisions affecting current work:
 - [02-01]: blank kwarg in _indent made keyword-only to satisfy ruff FBT001/FBT002 rules
 - [02-01]: S701 noqa on autoescape=False line specifically (not on Environment() constructor line)
 - [02-01]: _extract_flags and _make_jinja_env not added to __all__ — private implementation detail
+- [02-02]: Use identity check (c is not command_class) not name comparison to exclude self from sibling inference
+- [02-02]: related_commands=[] returns [] immediately; distinct from None inference path
+- [02-02]: synopsis extracted via argparse format_usage() with regex strip of 'usage: ' prefix
+- [02-02]: Empty command_name or help_msg raises ValueError at context-build time
 
 ### Pending Todos
 
@@ -70,5 +74,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 02-01-PLAN.md (_extract_flags and _make_jinja_env private helpers)
+Stopped at: Completed 02-02-PLAN.md (_infer_related and _build_template_context private helpers)
 Resume file: None
