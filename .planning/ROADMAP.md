@@ -62,7 +62,11 @@ Plans:
   4. When file_prepender is provided to gen_docs_tree(), its return value is prepended to each written file's content
   5. FlagInfo, ExampleInfo, TemplateInfo, gen_docs, and gen_docs_tree are all importable directly from craft_cli with no ImportError
   6. tests/unit/test_gendocs.py covers dataclass construction and validation, _extract_flags(), _infer_related(), _build_template_context(), gen_docs() rendering in markdown and reST templates, gen_docs_tree() file output, hidden command exclusion, and file_prepender callback
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 03-01-PLAN.md — TDD: gen_docs() single command rendering
+- [ ] 03-02-PLAN.md — TDD: gen_docs_tree() full documentation tree
+- [ ] 03-03-PLAN.md — Export public symbols from craft_cli
 
 ## Progress
 
@@ -73,4 +77,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Data Structures | 2/2 | Complete   | 2026-02-23 |
 | 2. Private Helpers | 0/2 | Not started | - |
-| 3. Public API and Exports | 0/TBD | Not started | - |
+| 3. Public API and Exports | 0/3 | Not started | - |
