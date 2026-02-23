@@ -77,7 +77,7 @@ Requirements for initial release. Each maps to roadmap phases.
 | API-04 | Phase 3 | Pending |
 | API-05 | Phase 3 | Pending |
 | EXP-01 | Phase 3 | Pending |
-| TEST-01 | Phase 1–3 | Pending |
+| TEST-01 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 16 total
@@ -86,4 +86,4 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ---
 *Requirements defined: 2026-02-23*
-*Last updated: 2026-02-23 after initial definition*
+*Last updated: 2026-02-23 after roadmap creation*
