@@ -25,10 +25,10 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Public API
 
 - [x] **API-01**: `gen_docs(command, writer, template, appname, command_groups)` renders a single command to any `IO` writer using the provided Jinja2 template string
-- [ ] **API-02**: `gen_docs_tree(appname, command_groups, output_dir, templates, file_prepender=None)` iterates all non-hidden commands, calls `gen_docs()` for each, writes files to `output_dir`, generates index file; `file_prepender` is optional callable `(filename: str) -> str`
-- [ ] **API-03**: Hidden commands (`.hidden = True`) are excluded from `gen_docs_tree()` output
-- [ ] **API-04**: `output_dir` is created via `os.makedirs(exist_ok=True)` if it doesn't exist
-- [ ] **API-05**: `gen_docs_tree()` returns `list[str]` of generated filenames (for index template's `.files` context)
+- [x] **API-02**: `gen_docs_tree(appname, command_groups, output_dir, templates, file_prepender=None)` iterates all non-hidden commands, calls `gen_docs()` for each, writes files to `output_dir`, generates index file; `file_prepender` is optional callable `(filename: str) -> str`
+- [x] **API-03**: Hidden commands (`.hidden = True`) are excluded from `gen_docs_tree()` output
+- [x] **API-04**: `output_dir` is created via `os.makedirs(exist_ok=True)` if it doesn't exist
+- [x] **API-05**: `gen_docs_tree()` returns `list[str]` of generated filenames (for index template's `.files` context)
 
 ### Exports & Integration
 
@@ -72,10 +72,10 @@ Requirements for initial release. Each maps to roadmap phases.
 | HELP-03 | Phase 2 | Complete |
 | HELP-04 | Phase 2 | Complete |
 | API-01 | Phase 3 | Complete |
-| API-02 | Phase 3 | Pending |
-| API-03 | Phase 3 | Pending |
-| API-04 | Phase 3 | Pending |
-| API-05 | Phase 3 | Pending |
+| API-02 | Phase 3 | Complete |
+| API-03 | Phase 3 | Complete |
+| API-04 | Phase 3 | Complete |
+| API-05 | Phase 3 | Complete |
 | EXP-01 | Phase 3 | Pending |
 | TEST-01 | Phase 3 | Complete |
 

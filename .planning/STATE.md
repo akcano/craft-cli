@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 3 of 3 (Public API and Exports)
-Plan: 1 of 3 in current phase — COMPLETED
-Status: In progress — plan 03-01 complete
-Last activity: 2026-02-23 — Completed plan 03-01 (gen_docs() public function)
+Plan: 2 of 3 in current phase — COMPLETED
+Status: In progress — plan 03-02 complete
+Last activity: 2026-02-23 — Completed plan 03-02 (gen_docs_tree() public function)
 
-Progress: [███████░░░] 67%
+Progress: [████████░░] 78%
 
 ## Performance Metrics
 
@@ -29,10 +29,10 @@ Progress: [███████░░░] 67%
 |-------|-------|-------|----------|
 | 01-data-structures | 2/4 | ~6 min | ~3 min |
 | 02-private-helpers | 2/2 | ~10 min | ~5 min |
-| 03-public-api-and-exports | 1/3 | ~1 min | ~1 min |
+| 03-public-api-and-exports | 2/3 | ~2 min | ~1 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01, 02-02, 02-01, 01-02, 01-01
+- Last 5 plans: 03-02, 03-01, 02-02, 02-01, 01-02
 - Trend: Fast (TDD with argparse/jinja2)
 
 *Updated after each plan completion*
@@ -67,6 +67,10 @@ Recent decisions affecting current work:
 - [03-01]: gen_docs returns None (write-only side effect)
 - [03-01]: TextIO from typing module for writer parameter annotation
 - [03-01]: __all__ not updated yet — deferred to Plan 03-03
+- [03-02]: gen_docs_tree compiles templates once before the loop (not per command call)
+- [03-02]: file_prepender applied to both command files AND index file
+- [03-02]: Return value is command filenames only (index excluded)
+- [03-02]: files_context dict entries include filename, command_name, short, group_name for index templates
 
 ### Pending Todos
 
@@ -80,5 +84,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 03-01-PLAN.md (gen_docs() public function)
+Stopped at: Completed 03-02-PLAN.md (gen_docs_tree() public function)
 Resume file: None
