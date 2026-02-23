@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import re
+from typing import TextIO
 
 from jinja2 import Environment, StrictUndefined
 from jinja2.filters import do_indent
@@ -215,3 +216,23 @@ def _build_template_context(
         "heading_len": heading_len,
         "appname": appname,
     }
+
+
+def gen_docs(
+    command_class: type[BaseCommand],
+    writer: TextIO,
+    template: str,
+    appname: str,
+    command_groups: list[CommandGroup],
+) -> None:
+    """Render documentation for a single command to a writer.
+
+    Compiles the provided Jinja2 template string, builds the template context
+    for the given command, and writes the rendered output to *writer*.
+
+    The writer is NOT flushed — the caller controls flushing.
+    """
+    env = _make_jinja_env()
+    compiled = env.from_string(template)
+    context = _build_template_context(command_class, appname, command_groups)
+    writer.write(compiled.render(context))
