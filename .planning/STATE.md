@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Given command groups and Jinja2 templates, generate per-command reference doc files plus an index — exactly what the template specifies, nothing more.
-**Current focus:** Phase 2 - Private Helpers
+**Current focus:** Phase 3 - Public API and Exports
 
 ## Current Position
 
-Phase: 2 of 3 (Private Helpers)
-Plan: 2 of 2 in current phase — COMPLETED
-Status: Phase complete, ready for Phase 3
-Last activity: 2026-02-23 — Completed plan 02-02 (_infer_related, _build_template_context private helpers)
+Phase: 3 of 3 (Public API and Exports)
+Plan: 1 of 3 in current phase — COMPLETED
+Status: In progress — plan 03-01 complete
+Last activity: 2026-02-23 — Completed plan 03-01 (gen_docs() public function)
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -29,9 +29,10 @@ Progress: [█████░░░░░] 50%
 |-------|-------|-------|----------|
 | 01-data-structures | 2/4 | ~6 min | ~3 min |
 | 02-private-helpers | 2/2 | ~10 min | ~5 min |
+| 03-public-api-and-exports | 1/3 | ~1 min | ~1 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02, 02-01, 01-02, 01-01
+- Last 5 plans: 03-01, 02-02, 02-01, 01-02, 01-01
 - Trend: Fast (TDD with argparse/jinja2)
 
 *Updated after each plan completion*
@@ -61,6 +62,11 @@ Recent decisions affecting current work:
 - [02-02]: related_commands=[] returns [] immediately; distinct from None inference path
 - [02-02]: synopsis extracted via argparse format_usage() with regex strip of 'usage: ' prefix
 - [02-02]: Empty command_name or help_msg raises ValueError at context-build time
+- [03-01]: gen_docs does not flush the writer — caller controls flushing
+- [03-01]: gen_docs compiles template on each call via env.from_string() — no pre-compilation
+- [03-01]: gen_docs returns None (write-only side effect)
+- [03-01]: TextIO from typing module for writer parameter annotation
+- [03-01]: __all__ not updated yet — deferred to Plan 03-03
 
 ### Pending Todos
 
@@ -74,5 +80,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 02-02-PLAN.md (_infer_related and _build_template_context private helpers)
+Stopped at: Completed 03-01-PLAN.md (gen_docs() public function)
 Resume file: None
