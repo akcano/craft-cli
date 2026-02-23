@@ -19,6 +19,7 @@ import argparse
 import dataclasses
 import io
 
+import craft_cli
 import jinja2.exceptions
 import pytest
 from craft_cli.dispatcher import BaseCommand, CommandGroup
@@ -932,3 +933,18 @@ def test_gen_docs_tree_hyphenated_filenames(tmp_path):
     result = gen_docs_tree("myapp", [group], tmp_path, templates)
     assert "remote-add.md" in result
     assert (tmp_path / "remote-add.md").exists()
+
+
+# ---------------------------------------------------------------------------
+# Importability test (EXP-01)
+# ---------------------------------------------------------------------------
+
+
+def test_public_symbols_importable():
+    """All five public gendocs symbols are importable from craft_cli (EXP-01)."""
+    assert callable(craft_cli.gen_docs)
+    assert callable(craft_cli.gen_docs_tree)
+    # Dataclasses are also callable (constructors)
+    assert callable(craft_cli.ExampleInfo)
+    assert callable(craft_cli.FlagInfo)
+    assert callable(craft_cli.TemplateInfo)
