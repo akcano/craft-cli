@@ -17,6 +17,7 @@
 
 import argparse
 import dataclasses
+import io
 
 import jinja2.exceptions
 import pytest
@@ -29,6 +30,7 @@ from craft_cli.gendocs import (
     _extract_flags,
     _infer_related,
     _make_jinja_env,
+    gen_docs,
 )
 
 # --- Tests for FlagInfo
@@ -675,3 +677,76 @@ def test_build_template_context_empty_help_raises():
     group = CommandGroup(name="grp", commands=[_EmptyHelpCommand])
     with pytest.raises(ValueError, match="short.*must not be empty"):
         _build_template_context(_EmptyHelpCommand, "myapp", [group])
+
+
+# ---------------------------------------------------------------------------
+# Tests for gen_docs()
+# ---------------------------------------------------------------------------
+
+
+def test_gen_docs_renders_command_name():
+    """gen_docs renders the command name into the writer via Jinja2 template."""
+    writer = io.StringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    gen_docs(_FullCommand, writer, "{{ command_name }}", "myapp", [group])
+    assert writer.getvalue() == "gen-docs"
+
+
+def test_gen_docs_renders_flags():
+    """gen_docs renders flag names into the writer via Jinja2 template."""
+    writer = io.StringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    gen_docs(
+        _FullCommand,
+        writer,
+        "{% for f in flags %}{{ f.name }}\n{% endfor %}",
+        "myapp",
+        [group],
+    )
+    assert "--verbose" in writer.getvalue()
+
+
+def test_gen_docs_renders_short_description():
+    """gen_docs renders the short description (help_msg) into the writer."""
+    writer = io.StringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    gen_docs(_FullCommand, writer, "{{ short }}", "myapp", [group])
+    assert writer.getvalue() == _FullCommand.help_msg
+
+
+def test_gen_docs_returns_none():
+    """gen_docs returns None (write-only side effect)."""
+    writer = io.StringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = gen_docs(_FullCommand, writer, "{{ command_name }}", "myapp", [group])
+    assert result is None
+
+
+def test_gen_docs_does_not_flush_writer():
+    """gen_docs does not flush the writer — the caller controls flushing."""
+
+    class _TrackingStringIO(io.StringIO):
+        def __init__(self) -> None:
+            super().__init__()
+            self.flushed = False
+
+        def flush(self) -> None:
+            self.flushed = True
+            super().flush()
+
+    writer = _TrackingStringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    gen_docs(_FullCommand, writer, "{{ command_name }}", "myapp", [group])
+    assert writer.flushed is False
+
+
+def test_gen_docs_rest_template():
+    """gen_docs renders a reST-style template with heading underline correctly."""
+    writer = io.StringIO()
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    template = "{{ command_name }}\n{{ command_name | length | repeat('=') }}\n\n{{ short }}"
+    gen_docs(_FullCommand, writer, template, "myapp", [group])
+    output = writer.getvalue()
+    assert "gen-docs" in output
+    assert "=" * len("gen-docs") in output
+    assert _FullCommand.help_msg in output
