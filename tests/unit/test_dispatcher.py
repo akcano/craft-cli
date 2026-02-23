@@ -737,3 +737,54 @@ def test_basecommand_common_xor_hidden(common_, hidden_, is_ok):
         with pytest.raises(ValueError) as exc_cm:  # noqa: PT011
             TestCommand(None)
         assert str(exc_cm.value) == "Common commands can not be hidden."
+
+
+# --- Tests for BaseCommand examples and related_commands
+
+
+def test_base_command_examples_default():
+    """BaseCommand defaults to empty examples list and None related_commands."""
+    cmd_class = create_command("test")
+    cmd = cmd_class(None)
+    assert cmd.examples == []
+    assert cmd.related_commands is None
+
+
+def test_base_command_examples_override():
+    """BaseCommand subclass can override examples and related_commands as class-level attributes."""
+    SubCommand = type(  # noqa: N806
+        "SubCommand",
+        (BaseCommand,),
+        {
+            "name": "sub",
+            "help_msg": "sub help",
+            "overview": "sub overview",
+            "needs_config": False,
+            "run": lambda self, parsed_args: None,
+            "examples": [("Build release", "myapp build --release")],
+            "related_commands": ["clean", "pack"],
+        },
+    )
+    cmd = SubCommand(None)
+    assert cmd.examples == [("Build release", "myapp build --release")]
+    assert cmd.related_commands == ["clean", "pack"]
+
+
+def test_base_command_examples_override_empty_related():
+    """BaseCommand subclass can set related_commands to explicit empty list (distinct from None)."""
+    SubCommand = type(  # noqa: N806
+        "SubCommand",
+        (BaseCommand,),
+        {
+            "name": "sub",
+            "help_msg": "sub help",
+            "overview": "sub overview",
+            "needs_config": False,
+            "run": lambda self, parsed_args: None,
+            "examples": [],
+            "related_commands": [],
+        },
+    )
+    cmd = SubCommand(None)
+    assert cmd.related_commands == []
+    assert cmd.related_commands is not None

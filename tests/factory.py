@@ -25,6 +25,8 @@ def create_command(
     hidden: bool = False,
     overview: str = "",
     class_name: str = "MyCommand",
+    examples: list[tuple[str, str]] | None = None,
+    related_commands: list[str] | None = None,
 ) -> type["BaseCommand"]:
     """Helper to create commands."""
     attribs = {
@@ -36,4 +38,8 @@ def create_command(
         "needs_config": False,
         "run": lambda parsed_args: None,
     }
+    if examples is not None:
+        attribs["examples"] = examples
+    if related_commands is not None:
+        attribs["related_commands"] = related_commands
     return type(class_name, (BaseCommand,), attribs)
