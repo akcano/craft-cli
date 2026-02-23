@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Given command groups and Jinja2 templates, generate per-command reference doc files plus an index — exactly what the template specifies, nothing more.
-**Current focus:** Phase 1 - Data Structures
+**Current focus:** Phase 2 - Private Helpers
 
 ## Current Position
 
-Phase: 1 of 3 (Data Structures)
-Plan: 2 of 4 in current phase
+Phase: 2 of 3 (Private Helpers)
+Plan: 2 of 2 in current phase
 Status: In progress
-Last activity: 2026-02-23 — Completed plans 01-01 (gendocs.py dataclasses) and 01-02 (BaseCommand examples)
+Last activity: 2026-02-23 — Completed plan 02-01 (_extract_flags, _make_jinja_env private helpers)
 
-Progress: [██░░░░░░░░] 20%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: ~3 min
-- Total execution time: ~6 min
+- Total plans completed: 3
+- Average duration: ~5 min
+- Total execution time: ~14 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-data-structures | 2/4 | ~6 min | ~3 min |
+| 02-private-helpers | 1/2 | ~8 min | ~8 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02, 01-01
-- Trend: Fast (simple stdlib work)
+- Last 5 plans: 02-01, 01-02, 01-01
+- Trend: Fast (TDD with argparse/jinja2)
 
 *Updated after each plan completion*
 
@@ -52,6 +53,10 @@ Recent decisions affecting current work:
 - [01-01]: Use setattr() not object.__setattr__() in tests to verify frozen dataclass behavior
 - [01-01]: TemplateInfo strips whitespace for emptiness check but does not store stripped value (pure validation)
 - [01-01]: __all__ in alphabetical order: ["ExampleInfo", "FlagInfo", "TemplateInfo"]
+- [02-01]: add_help=False on parser so --help action never appears in _extract_flags output (no isinstance check needed)
+- [02-01]: blank kwarg in _indent made keyword-only to satisfy ruff FBT001/FBT002 rules
+- [02-01]: S701 noqa on autoescape=False line specifically (not on Environment() constructor line)
+- [02-01]: _extract_flags and _make_jinja_env not added to __all__ — private implementation detail
 
 ### Pending Todos
 
@@ -65,5 +70,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Completed 01-01-PLAN.md (gendocs.py dataclasses — FlagInfo, ExampleInfo, TemplateInfo)
+Stopped at: Completed 02-01-PLAN.md (_extract_flags and _make_jinja_env private helpers)
 Resume file: None
