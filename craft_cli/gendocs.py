@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import re
 
 from jinja2 import Environment, StrictUndefined
 from jinja2.filters import do_indent
 
-from craft_cli.dispatcher import BaseCommand
+from craft_cli.dispatcher import BaseCommand, CommandGroup
 
 __all__ = ["ExampleInfo", "FlagInfo", "TemplateInfo"]
 
@@ -127,3 +128,90 @@ def _make_jinja_env() -> Environment:
     env.filters["indent"] = _indent
     env.filters["repeat"] = _repeat
     return env
+
+
+def _infer_related(
+    command_class: type[BaseCommand],
+    command_groups: list[CommandGroup],
+) -> list[str]:
+    """Determine the list of related command names for a command.
+
+    If ``command_class.related_commands`` is not None, validate that all
+    referenced names exist in the provided command_groups and return them
+    as-is.  If any name is missing, raise ValueError.
+
+    If ``command_class.related_commands`` is None, infer related commands from
+    non-hidden siblings in the same CommandGroup, sorted alphabetically.
+
+    Returns an empty list when the command is not found in any group or has no
+    visible siblings.
+    """
+    if command_class.related_commands is not None:
+        all_names = {c.name for g in command_groups for c in g.commands}
+        for name in command_class.related_commands:
+            if name not in all_names:
+                raise ValueError(
+                    f"related command {name!r} not found in command_groups"
+                )
+        return list(command_class.related_commands)
+    # Infer from same group
+    for group in command_groups:
+        if command_class in group.commands:
+            siblings = [
+                c.name
+                for c in group.commands
+                if c is not command_class and not c.hidden
+            ]
+            return sorted(siblings)
+    return []
+
+
+def _build_template_context(
+    command_class: type[BaseCommand],
+    appname: str,
+    command_groups: list[CommandGroup],
+) -> dict[str, object]:
+    """Build the complete Jinja2 template context dict for a command.
+
+    Returns a dict with 10 keys: ref, command_name, short, long, synopsis,
+    examples, flags, related_commands, heading_len, appname.
+
+    Raises ValueError when command_name or help_msg is empty.
+    """
+    command_name = command_class.name
+    short = command_class.help_msg
+    if not command_name:
+        raise ValueError("command_name must not be empty")
+    if not short:
+        raise ValueError("short (help_msg) must not be empty")
+
+    long = (command_class.overview or "").strip()
+
+    # synopsis from argparse format_usage()
+    parser = argparse.ArgumentParser(prog=f"{appname} {command_name}", add_help=False)
+    command_class(None).fill_parser(parser)
+    raw_usage = parser.format_usage()
+    synopsis = re.sub(r"^usage:\s*", "", raw_usage).strip()
+
+    # Convert examples tuples to ExampleInfo
+    examples = [
+        ExampleInfo(info=info, usage=usage) for info, usage in command_class.examples
+    ]
+
+    flags = _extract_flags(command_class)
+    related_commands = _infer_related(command_class, command_groups)
+    heading_len = len(command_name)
+    ref = command_name.replace("-", "_").replace(" ", "_")
+
+    return {
+        "ref": ref,
+        "command_name": command_name,
+        "short": short,
+        "long": long,
+        "synopsis": synopsis,
+        "examples": examples,
+        "flags": flags,
+        "related_commands": related_commands,
+        "heading_len": heading_len,
+        "appname": appname,
+    }

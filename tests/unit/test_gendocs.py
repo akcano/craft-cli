@@ -20,8 +20,7 @@ import dataclasses
 
 import jinja2.exceptions
 import pytest
-from craft_cli.dispatcher import BaseCommand
-from craft_cli.dispatcher import CommandGroup
+from craft_cli.dispatcher import BaseCommand, CommandGroup
 from craft_cli.gendocs import (
     ExampleInfo,
     FlagInfo,
@@ -667,12 +666,12 @@ def test_build_template_context_appname():
 def test_build_template_context_empty_name_raises():
     """Empty command name raises ValueError."""
     group = CommandGroup(name="grp", commands=[_EmptyNameCommand])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="command_name must not be empty"):
         _build_template_context(_EmptyNameCommand, "myapp", [group])
 
 
 def test_build_template_context_empty_help_raises():
     """Empty help_msg raises ValueError."""
     group = CommandGroup(name="grp", commands=[_EmptyHelpCommand])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="short.*must not be empty"):
         _build_template_context(_EmptyHelpCommand, "myapp", [group])
