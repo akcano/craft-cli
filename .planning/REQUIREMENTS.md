@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Data Structures
 
-- [ ] **DATA-01**: `FlagInfo` dataclass with `name: str`, `usage: str`, `default_value: str`
-- [ ] **DATA-02**: `ExampleInfo` dataclass with `info: str`, `usage: str`
-- [ ] **DATA-03**: `TemplateInfo` dataclass with `index_file_name: str`, `index_template: str`, `command_template: str`, validated via `__post_init__` (all fields must be non-empty)
+- [x] **DATA-01**: `FlagInfo` dataclass with `name: str`, `usage: str`, `default_value: str`
+- [x] **DATA-02**: `ExampleInfo` dataclass with `info: str`, `usage: str`
+- [x] **DATA-03**: `TemplateInfo` dataclass with `index_file_name: str`, `index_template: str`, `command_template: str`, validated via `__post_init__` (all fields must be non-empty)
 - [x] **DATA-04**: `BaseCommand` gains class-level `examples: list[tuple[str, str]]` attribute defaulting to `[]`
 - [x] **DATA-05**: `BaseCommand` gains class-level `related_commands: list[str] | None` attribute defaulting to `None`
 
@@ -62,9 +62,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
+| DATA-01 | Phase 1 | Complete |
+| DATA-02 | Phase 1 | Complete |
+| DATA-03 | Phase 1 | Complete |
 | DATA-04 | Phase 1 | Complete |
 | DATA-05 | Phase 1 | Complete |
 | HELP-01 | Phase 2 | Pending |
