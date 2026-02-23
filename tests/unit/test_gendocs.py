@@ -31,6 +31,7 @@ from craft_cli.gendocs import (
     _infer_related,
     _make_jinja_env,
     gen_docs,
+    gen_docs_tree,
 )
 
 # --- Tests for FlagInfo
@@ -750,3 +751,184 @@ def test_gen_docs_rest_template():
     assert "gen-docs" in output
     assert "=" * len("gen-docs") in output
     assert _FullCommand.help_msg in output
+
+
+# ---------------------------------------------------------------------------
+# Helper command class with a multi-word name for gen_docs_tree tests
+# ---------------------------------------------------------------------------
+
+
+class _RemoteAddCommand(BaseCommand):
+    name = "remote add"
+    help_msg = "Add a remote"
+    overview = "Remote add overview."
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+# ---------------------------------------------------------------------------
+# Tests for gen_docs_tree()
+# ---------------------------------------------------------------------------
+
+
+def test_gen_docs_tree_creates_command_files(tmp_path):
+    """gen_docs_tree writes one file per non-hidden command into output_dir."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    gen_docs_tree("myapp", [group], tmp_path, templates)
+    assert (tmp_path / "alpha.md").exists()
+    assert (tmp_path / "beta.md").exists()
+    assert (tmp_path / "alpha.md").read_text(encoding="utf-8") == "alpha"
+    assert (tmp_path / "beta.md").read_text(encoding="utf-8") == "beta"
+
+
+def test_gen_docs_tree_creates_index_file(tmp_path):
+    """gen_docs_tree writes an index file using the index template."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    gen_docs_tree("myapp", [group], tmp_path, templates)
+    assert (tmp_path / "index.md").exists()
+    assert "myapp" in (tmp_path / "index.md").read_text(encoding="utf-8")
+
+
+def test_gen_docs_tree_index_receives_files_context(tmp_path):
+    """Index template receives a files context with per-command metadata."""
+    index_template = (
+        "{% for f in files %}"
+        "{{ f.filename }}:{{ f.command_name }}:{{ f.short }}:{{ f.group_name }}\n"
+        "{% endfor %}"
+    )
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template=index_template,
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="mygroup", commands=[_CommandA, _CommandB])
+    gen_docs_tree("myapp", [group], tmp_path, templates)
+    content = (tmp_path / "index.md").read_text(encoding="utf-8")
+    assert "alpha.md:alpha:Alpha command:mygroup" in content
+    assert "beta.md:beta:Beta command:mygroup" in content
+
+
+def test_gen_docs_tree_excludes_hidden_commands(tmp_path):
+    """Hidden commands are absent from output files and index."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template=(
+            "{% for f in files %}{{ f.filename }}\n{% endfor %}"
+        ),
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _HiddenCommand])
+    gen_docs_tree("myapp", [group], tmp_path, templates)
+    assert not (tmp_path / "hidden-cmd.md").exists()
+    index_content = (tmp_path / "index.md").read_text(encoding="utf-8")
+    assert "hidden-cmd" not in index_content
+
+
+def test_gen_docs_tree_returns_command_filenames_only(tmp_path):
+    """gen_docs_tree returns list[str] of command filenames (index excluded)."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    result = gen_docs_tree("myapp", [group], tmp_path, templates)
+    assert result == ["alpha.md", "beta.md"]
+    assert "index.md" not in result
+
+
+def test_gen_docs_tree_creates_output_dir(tmp_path):
+    """gen_docs_tree creates output_dir if it does not exist."""
+    nested = tmp_path / "nested" / "docs"
+    assert not nested.exists()
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA])
+    gen_docs_tree("myapp", [group], nested, templates)
+    assert nested.exists()
+    assert (nested / "alpha.md").exists()
+
+
+def test_gen_docs_tree_file_prepender_on_command_files(tmp_path):
+    """file_prepender return value is prepended to command files."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    gen_docs_tree(
+        "myapp",
+        [group],
+        tmp_path,
+        templates,
+        file_prepender=lambda fn: f"<!-- {fn} -->\n",
+    )
+    alpha_content = (tmp_path / "alpha.md").read_text(encoding="utf-8")
+    assert alpha_content.startswith("<!-- alpha.md -->\n")
+    beta_content = (tmp_path / "beta.md").read_text(encoding="utf-8")
+    assert beta_content.startswith("<!-- beta.md -->\n")
+
+
+def test_gen_docs_tree_file_prepender_on_index_file(tmp_path):
+    """file_prepender return value is prepended to the index file."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA])
+    gen_docs_tree(
+        "myapp",
+        [group],
+        tmp_path,
+        templates,
+        file_prepender=lambda fn: f"<!-- {fn} -->\n",
+    )
+    index_content = (tmp_path / "index.md").read_text(encoding="utf-8")
+    assert index_content.startswith("<!-- index.md -->\n")
+
+
+def test_gen_docs_tree_custom_file_extension(tmp_path):
+    """gen_docs_tree uses configurable file_extension for command files."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    gen_docs_tree("myapp", [group], tmp_path, templates, file_extension=".rst")
+    assert (tmp_path / "alpha.rst").exists()
+    assert (tmp_path / "beta.rst").exists()
+    assert not (tmp_path / "alpha.md").exists()
+
+
+def test_gen_docs_tree_hyphenated_filenames(tmp_path):
+    """Command names with spaces produce hyphenated filenames."""
+    templates = TemplateInfo(
+        command_template="{{ command_name }}",
+        index_template="{{ appname }}",
+        index_file_name="index.md",
+    )
+    group = CommandGroup(name="grp", commands=[_RemoteAddCommand])
+    result = gen_docs_tree("myapp", [group], tmp_path, templates)
+    assert "remote-add.md" in result
+    assert (tmp_path / "remote-add.md").exists()
