@@ -21,11 +21,14 @@ import dataclasses
 import jinja2.exceptions
 import pytest
 from craft_cli.dispatcher import BaseCommand
+from craft_cli.dispatcher import CommandGroup
 from craft_cli.gendocs import (
     ExampleInfo,
     FlagInfo,
     TemplateInfo,
+    _build_template_context,
     _extract_flags,
+    _infer_related,
     _make_jinja_env,
 )
 
@@ -347,3 +350,329 @@ def test_make_jinja_env_repeat_filter():
     env = _make_jinja_env()
     assert env.filters["repeat"]("=", 5) == "====="
     assert env.filters["repeat"]("ab", 3) == "ababab"
+
+
+# ---------------------------------------------------------------------------
+# Helper command classes for _infer_related and _build_template_context tests
+# ---------------------------------------------------------------------------
+
+
+class _CommandA(BaseCommand):
+    name = "alpha"
+    help_msg = "Alpha command"
+    overview = "Alpha overview."
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _CommandB(BaseCommand):
+    name = "beta"
+    help_msg = "Beta command"
+    overview = "Beta overview."
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _CommandC(BaseCommand):
+    name = "gamma"
+    help_msg = "Gamma command"
+    overview = "Gamma overview."
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _HiddenCommand(BaseCommand):
+    name = "hidden-cmd"
+    help_msg = "Hidden command"
+    overview = "Hidden overview."
+    hidden = True
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _ExplicitRelatedCommand(BaseCommand):
+    name = "build"
+    help_msg = "Build command"
+    overview = "Build overview."
+    related_commands = ["alpha", "beta"]
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _BadRelatedCommand(BaseCommand):
+    name = "bad"
+    help_msg = "Bad command"
+    overview = "Bad overview."
+    related_commands = ["nonexistent"]
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _EmptyRelatedCommand(BaseCommand):
+    name = "solo"
+    help_msg = "Solo command"
+    overview = "Solo overview."
+    related_commands = []
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+# --- Tests for _infer_related
+
+
+def test_infer_related_explicit_returned_as_is():
+    """Explicit related_commands returned unchanged when all names exist."""
+    group = CommandGroup(name="grp", commands=[_ExplicitRelatedCommand, _CommandA, _CommandB])
+    result = _infer_related(_ExplicitRelatedCommand, [group])
+    assert result == ["alpha", "beta"]
+
+
+def test_infer_related_explicit_invalid_name_raises():
+    """Explicit related_commands with non-existent name raises ValueError."""
+    group = CommandGroup(name="grp", commands=[_BadRelatedCommand, _CommandA])
+    with pytest.raises(ValueError, match="nonexistent"):
+        _infer_related(_BadRelatedCommand, [group])
+
+
+def test_infer_related_infers_siblings():
+    """When related_commands is None, returns sorted non-hidden sibling names."""
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB, _CommandC])
+    result = _infer_related(_CommandA, [group])
+    assert result == ["beta", "gamma"]
+
+
+def test_infer_related_excludes_hidden_siblings():
+    """Hidden siblings are excluded from inferred related commands."""
+    group = CommandGroup(name="grp", commands=[_CommandA, _HiddenCommand, _CommandC])
+    result = _infer_related(_CommandA, [group])
+    assert result == ["gamma"]
+
+
+def test_infer_related_excludes_self():
+    """The command itself is not included in its own inferred related list."""
+    group = CommandGroup(name="grp", commands=[_CommandA, _CommandB])
+    result = _infer_related(_CommandA, [group])
+    assert _CommandA.name not in result
+
+
+def test_infer_related_no_siblings_returns_empty():
+    """A command alone in its group returns empty list."""
+    group = CommandGroup(name="grp", commands=[_CommandA])
+    result = _infer_related(_CommandA, [group])
+    assert result == []
+
+
+def test_infer_related_command_not_in_any_group_returns_empty():
+    """A command that is in none of the provided groups returns empty list."""
+    group = CommandGroup(name="grp", commands=[_CommandB, _CommandC])
+    result = _infer_related(_CommandA, [group])
+    assert result == []
+
+
+def test_infer_related_explicit_empty_returns_empty():
+    """Explicit related_commands=[] returns empty list (distinct from None inference)."""
+    group = CommandGroup(name="grp", commands=[_EmptyRelatedCommand, _CommandA])
+    result = _infer_related(_EmptyRelatedCommand, [group])
+    assert result == []
+
+
+# ---------------------------------------------------------------------------
+# Helper commands for _build_template_context tests
+# ---------------------------------------------------------------------------
+
+
+class _FullCommand(BaseCommand):
+    name = "gen-docs"
+    help_msg = "Generate documentation"
+    overview = "  Long description of gen-docs.  "
+    examples = [("Generate docs for myapp", "myapp gen-docs")]
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _MinimalCommand(BaseCommand):
+    name = "run"
+    help_msg = "Run the application"
+    overview = ""
+    examples = []
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _EmptyNameCommand(BaseCommand):
+    name = ""
+    help_msg = "A command"
+    overview = ""
+    examples = []
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+class _EmptyHelpCommand(BaseCommand):
+    name = "ok"
+    help_msg = ""
+    overview = ""
+    examples = []
+    related_commands = None
+
+    def fill_parser(self, parser: argparse.ArgumentParser) -> None:
+        pass
+
+    def run(self, parsed_args: argparse.Namespace) -> None:
+        pass
+
+
+# --- Tests for _build_template_context
+
+
+def test_build_template_context_has_all_keys():
+    """Returned dict contains exactly the 10 required keys."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    expected_keys = {
+        "ref", "command_name", "short", "long", "synopsis",
+        "examples", "flags", "related_commands", "heading_len", "appname",
+    }
+    assert set(result.keys()) == expected_keys
+
+
+def test_build_template_context_command_name():
+    """command_name matches the command class name attribute."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["command_name"] == _FullCommand.name
+
+
+def test_build_template_context_short():
+    """short matches the command's help_msg."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["short"] == _FullCommand.help_msg
+
+
+def test_build_template_context_long_stripped():
+    """long is the stripped overview."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["long"] == "Long description of gen-docs."
+
+
+def test_build_template_context_long_empty():
+    """long is empty string when overview is empty."""
+    group = CommandGroup(name="grp", commands=[_MinimalCommand])
+    result = _build_template_context(_MinimalCommand, "myapp", [group])
+    assert result["long"] == ""
+
+
+def test_build_template_context_synopsis_no_prefix():
+    """synopsis has the 'usage: ' prefix stripped."""
+    group = CommandGroup(name="grp", commands=[_MinimalCommand])
+    result = _build_template_context(_MinimalCommand, "myapp", [group])
+    assert not result["synopsis"].startswith("usage:")
+    assert "myapp run" in result["synopsis"]
+
+
+def test_build_template_context_examples_converted():
+    """examples tuples are converted to ExampleInfo objects."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["examples"] == [
+        ExampleInfo(info="Generate docs for myapp", usage="myapp gen-docs")
+    ]
+
+
+def test_build_template_context_flags_populated():
+    """flags contains FlagInfo entries for the command's optional flags."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    flag_names = [f.name for f in result["flags"]]
+    assert "--verbose" in flag_names
+
+
+def test_build_template_context_related_commands():
+    """related_commands is populated from _infer_related."""
+    group = CommandGroup(name="grp", commands=[_FullCommand, _MinimalCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["related_commands"] == ["run"]
+
+
+def test_build_template_context_heading_len():
+    """heading_len equals len(command_name)."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["heading_len"] == len(_FullCommand.name)
+
+
+def test_build_template_context_ref_hyphen_to_underscore():
+    """ref replaces hyphens and spaces in command name with underscores."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "myapp", [group])
+    assert result["ref"] == "gen_docs"
+
+
+def test_build_template_context_appname():
+    """appname passed through to the returned dict."""
+    group = CommandGroup(name="grp", commands=[_FullCommand])
+    result = _build_template_context(_FullCommand, "testapp", [group])
+    assert result["appname"] == "testapp"
+
+
+def test_build_template_context_empty_name_raises():
+    """Empty command name raises ValueError."""
+    group = CommandGroup(name="grp", commands=[_EmptyNameCommand])
+    with pytest.raises(ValueError):
+        _build_template_context(_EmptyNameCommand, "myapp", [group])
+
+
+def test_build_template_context_empty_help_raises():
+    """Empty help_msg raises ValueError."""
+    group = CommandGroup(name="grp", commands=[_EmptyHelpCommand])
+    with pytest.raises(ValueError):
+        _build_template_context(_EmptyHelpCommand, "myapp", [group])
