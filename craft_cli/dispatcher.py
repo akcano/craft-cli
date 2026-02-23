@@ -135,6 +135,8 @@ class BaseCommand:
     The subclass may also override some methods for the proper command behaviour (see each
     method's docstring).
 
+    It may also set ``examples`` and ``related_commands`` for documentation generation.
+
     Finally, the subclass must be declared in the corresponding section of command groups
     indicated to the Dispatcher.
     """
@@ -155,6 +157,20 @@ class BaseCommand:
     hidden: bool = False
     """Do not show in help texts, useful for aliases or deprecated commands (defaults
       to False)."""
+
+    examples: list[tuple[str, str]] = []
+    """Usage examples for documentation generation.
+
+    Each entry is a tuple of (description, command_string). Subclasses declare
+    this as a class-level attribute. Defaults to empty list.
+    """
+
+    related_commands: list[str] | None = None
+    """Names of related commands for documentation cross-references.
+
+    When None, the documentation generator infers related commands from other
+    non-hidden commands in the same CommandGroup. Defaults to None.
+    """
 
     def __init__(self, config: dict[str, Any] | None) -> None:
         self.config = config
