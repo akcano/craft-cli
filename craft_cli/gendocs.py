@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import pathlib
 import re
+from collections.abc import Callable
 from typing import TextIO
 
 from jinja2 import Environment, StrictUndefined
@@ -236,3 +238,57 @@ def gen_docs(
     compiled = env.from_string(template)
     context = _build_template_context(command_class, appname, command_groups)
     writer.write(compiled.render(context))
+
+
+def gen_docs_tree(
+    appname: str,
+    command_groups: list[CommandGroup],
+    output_dir: pathlib.Path,
+    templates: TemplateInfo,
+    file_prepender: Callable[[str], str] | None = None,
+    file_extension: str = ".md",
+) -> list[str]:
+    """Generate a documentation tree for all non-hidden commands.
+
+    Writes one file per non-hidden command plus one index file into *output_dir*.
+    Creates the directory if it does not exist. The *file_prepender* callback, if
+    provided, is called with each filename and its return value is prepended to
+    the file content.
+
+    Returns a list of generated command filenames (the index file is excluded).
+    """
+    output_dir = pathlib.Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    env = _make_jinja_env()
+    compiled_cmd = env.from_string(templates.command_template)
+    compiled_idx = env.from_string(templates.index_template)
+
+    generated: list[str] = []
+    files_context: list[dict[str, str]] = []
+
+    for group in command_groups:
+        for cmd in group.commands:
+            if cmd.hidden:
+                continue
+            filename = cmd.name.replace(" ", "-") + file_extension
+            context = _build_template_context(cmd, appname, command_groups)
+            content = compiled_cmd.render(context)
+            if file_prepender is not None:
+                content = file_prepender(filename) + content
+            (output_dir / filename).write_text(content, encoding="utf-8")
+            generated.append(filename)
+            files_context.append({
+                "filename": filename,
+                "command_name": cmd.name,
+                "short": cmd.help_msg,
+                "group_name": group.name,
+            })
+
+    # Write index file
+    idx_content = compiled_idx.render(files=files_context, appname=appname)
+    if file_prepender is not None:
+        idx_content = file_prepender(templates.index_file_name) + idx_content
+    (output_dir / templates.index_file_name).write_text(idx_content, encoding="utf-8")
+
+    return generated
