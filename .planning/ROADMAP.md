@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. TemplateInfo(index_file_name, index_template, command_template) validates that all fields are non-empty, raising ValueError if any are blank
   4. A BaseCommand subclass can declare examples = [("desc", "cmd")] and related_commands = ["other"] as class-level attributes without breaking existing BaseCommand validation
   5. A BaseCommand subclass that declares neither examples nor related_commands still has examples defaulting to [] and related_commands defaulting to None
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 01-01-PLAN.md — TDD: FlagInfo, ExampleInfo, TemplateInfo dataclasses in gendocs.py
 - [ ] 01-02-PLAN.md — Extend BaseCommand with examples and related_commands attributes
@@ -68,6 +68,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Data Structures | 0/2 | Not started | - |
+| 1. Data Structures | 1/2 | In Progress|  |
 | 2. Private Helpers | 0/TBD | Not started | - |
 | 3. Public API and Exports | 0/TBD | Not started | - |

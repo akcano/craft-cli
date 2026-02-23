@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-23)
 ## Current Position
 
 Phase: 1 of 3 (Data Structures)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-23 — Roadmap created
+Plan: 2 of 4 in current phase
+Status: In progress
+Last activity: 2026-02-23 — Completed plan 01-02 (BaseCommand examples and related_commands)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
@@ -34,6 +34,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01-data-structures P02 | 1 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -47,6 +48,8 @@ Recent decisions affecting current work:
 - [Setup]: Jinja2 templates (not string.Template) — already in ecosystem via craft_cli/completion/
 - [Setup]: Structured examples attribute (list[tuple[str, str]]) — no heuristic parsing needed
 - [Setup]: related_commands=None falls back to same-group sibling inference
+- [Phase 01-data-structures]: No __init__ validation for examples/related_commands — doc-gen consumers validate at use time
+- [Phase 01-data-structures]: related_commands=None means infer-from-group; [] means explicitly empty (no cross-references)
 
 ### Pending Todos
 
@@ -60,5 +63,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Roadmap created, ready to plan Phase 1
+Stopped at: Completed 01-02-PLAN.md (BaseCommand examples and related_commands)
 Resume file: None
